@@ -29,6 +29,11 @@ let meta = {};
 let coverUrl = "";
 let currentTabUrl = "";
 
+// Bump when scripts/extract.js changes anything about track shape or
+// filename sanitization. Old cached scans with a different version are
+// dropped on restore so a fix actually reaches users.
+const SCAN_CACHE_VERSION = 2;
+
 // ---- Theme ----
 // The inline script in popup.html already set data-theme from localStorage to
 // avoid a flash. Here we sync with chrome.storage (source of truth across
@@ -213,9 +218,15 @@ async function runScan({ silent } = {}) {
     // Cache the scan keyed by tab URL so reopening the popup doesn't force a
     // rescan. We don't persist `selected` — defaulting to "all available" on
     // each open is more predictable than restoring a stale selection.
+    //
+    // `v` is a cache schema version. Bump whenever extract.js changes anything
+    // about how tracks/filenames are produced — old cached entries with a
+    // different `v` are ignored on restore, forcing a fresh scan. Without
+    // this, a sanitizer fix can't actually reach the user if they have a
+    // stale cache for that page.
     if (tab.url) {
       chrome.storage.local.set({
-        "bch.lastScan": { url: tab.url, tracks, meta, coverUrl, ts: Date.now() }
+        "bch.lastScan": { v: SCAN_CACHE_VERSION, url: tab.url, tracks, meta, coverUrl, ts: Date.now() }
       });
     }
   } catch (e) {
@@ -244,7 +255,7 @@ els.scan.onclick = () => runScan({});
     currentTabUrl = tab?.url || "";
     const last = stored["bch.lastScan"];
     let restored = false;
-    if (last && last.url === currentTabUrl && Array.isArray(last.tracks) && last.tracks.length) {
+    if (last && last.v === SCAN_CACHE_VERSION && last.url === currentTabUrl && Array.isArray(last.tracks) && last.tracks.length) {
       tracks = last.tracks;
       meta = last.meta || {};
       coverUrl = last.coverUrl || "";

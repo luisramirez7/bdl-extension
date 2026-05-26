@@ -98,6 +98,22 @@ async function tagAndGetBlobUrl(payload) {
   return res.url;
 }
 
+// Print each path component of a filename as a list of {char, code} pairs.
+// Used only when chrome.downloads rejects a filename — invisible characters
+// (NBSP, BOM, combining marks, etc.) often cause "Invalid filename" errors
+// that are impossible to spot from the rendered string.
+function describeFilenameForDebug(filename) {
+  const parts = String(filename).split("/");
+  return parts.map((part, i) => ({
+    component: i,
+    text: part,
+    chars: Array.from(part).map(c => ({
+      c,
+      hex: "U+" + c.codePointAt(0).toString(16).padStart(4, "0").toUpperCase()
+    }))
+  }));
+}
+
 function downloadOnce(url, filename) {
   return new Promise((resolve, reject) => {
     chrome.downloads.download(
@@ -105,7 +121,11 @@ function downloadOnce(url, filename) {
       (downloadId) => {
         const err = chrome.runtime.lastError?.message;
         if (err) {
-          console.warn("[SW] downloads.download error:", err);
+          console.warn("[SW] downloads.download error:", err, "for filename:", filename);
+          // Dump per-character breakdown so we can spot invisible chars.
+          if (/invalid filename/i.test(err)) {
+            console.warn("[SW] filename char breakdown:", describeFilenameForDebug(filename));
+          }
           return reject(new Error(err));
         }
         console.log("[SW] downloads.download started:", { downloadId, filename });

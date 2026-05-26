@@ -1,20 +1,41 @@
 (() => {
+  // chrome.downloads.download runs each path component through
+  // net::IsSafePortablePathComponent, which rejects:
+  //   - reserved chars (\/?%*:|"<>) — replaced with "-"
+  //   - control and format chars (NUL, BOM, zero-width spaces, ZWJ, etc.)
+  //   - components ending in "." or whitespace (Windows would strip them)
+  //   - components that are exactly "." or ".."
+  //   - empty components
+  // Plus we normalize to NFC so combining marks (e.g. "é" as e + combining
+  // acute) don't sneak past as multi-codepoint sequences.
   function sanitize(s) {
-    return String(s || "")
-      .replace(/[\/\\?%*:|"<>]/g, "-")
-      .replace(/\s+/g, " ")
-      .trim();
+    let out = String(s || "").normalize("NFC");
+    // Strip all Unicode control + format characters in one shot. \p{Cc} is the
+    // C0/C1 control range (incl. tabs, nulls); \p{Cf} is the format category,
+    // which catches zero-width spaces, ZWJ/ZWNJ, LTR/RTL marks, word joiners,
+    // BOM, etc. — exactly the invisibles that get pasted into Bandcamp album
+    // titles from PDF promo sheets and break chrome.downloads.
+    out = out.replace(/[\p{Cc}\p{Cf}]/gu, "");
+    // Replace reserved filesystem chars.
+    out = out.replace(/[\/\\?%*:|"<>]/g, "-");
+    // Collapse any whitespace (incl. NBSP / narrow NBSP) into a single space.
+    out = out.replace(/\s+/g, " ");
+    // Strip leading/trailing dots and spaces — Chrome rejects components that
+    // change after trim, so we trim ourselves and stay byte-for-byte stable.
+    out = out.replace(/^[. ]+|[. ]+$/g, "");
+    // Avoid producing exactly "." or ".." (Chrome rejects them as segments).
+    if (out === "." || out === "..") out = "_";
+    return out;
   }
 
   function parseJSON(text) {
     try { return JSON.parse(text); } catch { return null; }
   }
 
-  // ✅ Option A: cover matches the current page
-  // Robust cover URL extraction with fallbacks:
-  // 1) #tralbumArt a[href] (bandcamp-dl style)
-  // 2) og:image
-  // 3) LD+JSON image
+  // Cover URL extraction with fallbacks:
+  //   1) #tralbumArt a[href]  (bandcamp-dl style — highest-res link)
+  //   2) og:image             (always present, lower-res)
+  //   3) JSON-LD image        (last-resort)
   function getCoverUrl() {
     const a = document.querySelector("#tralbumArt a[href]");
     const href = a?.getAttribute("href");
