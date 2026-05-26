@@ -20,19 +20,22 @@ const els = {
   progress: document.getElementById("progress"),
   progressLabel: document.getElementById("progressLabel"),
   progressCount: document.getElementById("progressCount"),
-  progressFill: document.getElementById("progressFill")
+  progressFill: document.getElementById("progressFill"),
+  freeNotice: document.getElementById("freeNotice"),
+  freeNoticeTitle: document.getElementById("freeNoticeTitle")
 };
 
 let tracks = [];
 let selected = new Set();
 let meta = {};
 let coverUrl = "";
+let pricing = null;
 let currentTabUrl = "";
 
 // Bump when scripts/extract.js changes anything about track shape or
 // filename sanitization. Old cached scans with a different version are
 // dropped on restore so a fix actually reaches users.
-const SCAN_CACHE_VERSION = 2;
+const SCAN_CACHE_VERSION = 4;
 
 // ---- Theme ----
 // The inline script in popup.html already set data-theme from localStorage to
@@ -84,8 +87,20 @@ function showScan() {
   els.availablePill.textContent =
     `${tracks.filter(t => t.available).length} available`;
   setCover(coverUrl);
+  renderFreeNotice();
   render();
   updateDownloadBtn();
+}
+
+// "This album is free — grab it lossless straight from Bandcamp" nudge.
+// Shown whenever the album is name-your-price with a $0 minimum.
+function renderFreeNotice() {
+  if (!pricing?.canBuyForFree) {
+    els.freeNotice.hidden = true;
+    return;
+  }
+  els.freeNoticeTitle.textContent = "This album is pay-what-you-want — $0 minimum";
+  els.freeNotice.hidden = false;
 }
 
 function render() {
@@ -209,6 +224,7 @@ async function runScan({ silent } = {}) {
     tracks = res.tracks || [];
     meta = res.meta || {};
     coverUrl = res.coverUrl || "";
+    pricing = res.pricing || null;
     selected = new Set(tracks.filter(t => t.available).map(t => t.id));
 
     showScan();
@@ -226,7 +242,7 @@ async function runScan({ silent } = {}) {
     // stale cache for that page.
     if (tab.url) {
       chrome.storage.local.set({
-        "bch.lastScan": { v: SCAN_CACHE_VERSION, url: tab.url, tracks, meta, coverUrl, ts: Date.now() }
+        "bch.lastScan": { v: SCAN_CACHE_VERSION, url: tab.url, tracks, meta, coverUrl, pricing, ts: Date.now() }
       });
     }
   } catch (e) {
@@ -259,6 +275,7 @@ els.scan.onclick = () => runScan({});
       tracks = last.tracks;
       meta = last.meta || {};
       coverUrl = last.coverUrl || "";
+      pricing = last.pricing || null;
       selected = new Set(tracks.filter(t => t.available).map(t => t.id));
       showScan();
       restored = true;

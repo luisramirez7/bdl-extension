@@ -289,6 +289,59 @@ body {
   align-items: center;
 }
 
+/* ---------- Notice (e.g. "this album is free") ---------- */
+
+.notice {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  align-items: start;
+}
+
+/* The UA stylesheet's `[hidden] { display: none }` rule has the same
+ * specificity as `.notice`, so without this an explicit `hidden` attribute
+ * gets out-cascaded by `display: grid` above and the banner stays visible. */
+.notice[hidden] { display: none; }
+
+.notice-free {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  background: color-mix(in srgb, var(--primary) 10%, var(--card));
+}
+
+.notice-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+  color: var(--primary-fg);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.notice-title {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.notice-text {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.notice-text strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
 .spacer { flex: 1; }
 
 /* ---------- Progress ---------- */

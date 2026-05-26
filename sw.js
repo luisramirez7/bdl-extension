@@ -163,7 +163,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           ok: true,
           tracks: result.tracks || [],
           meta: result.meta || {},
-          coverUrl: result.coverUrl || ""
+          coverUrl: result.coverUrl || "",
+          pricing: result.pricing || null
         });
       } catch (e) {
         console.error("[SW] BC_SCAN_TAB error:", e);

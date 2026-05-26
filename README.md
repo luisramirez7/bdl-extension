@@ -11,6 +11,7 @@ A Chrome extension (Manifest V3) that adds an easy way to grab streamable MP3s f
 - **Progress feedback** — popup shows a progress bar and live count while a batch is downloading.
 - **Light & dark theme** — built-in theme toggle that persists across sessions; first paint avoids a flash.
 - **Only what's streamable** — tracks without a public `mp3-128` stream are surfaced as unavailable rather than silently skipped.
+- **Free album nudge** — if the page is pay-what-you-want with a $0 minimum, the popup suggests buying the album for $0 on Bandcamp instead, so you get the full-quality FLAC/WAV download from source rather than BDL's 128 kbps MP3s.
 
 ## Installation (Load Unpacked)
 

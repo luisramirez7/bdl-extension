@@ -73,6 +73,25 @@
 
   const coverUrl = getCoverUrl();
 
+  // Detect whether Bandcamp's own buy modal will accept $0 — i.e. the album is
+  // name-your-price (`is_set_price` falsy) AND the minimum price is 0. When
+  // true, the popup nudges the user to "buy" for 0 and get FLAC / 24-bit from
+  // source instead of our 128 kbps MP3s.
+  //
+  // We deliberately do NOT trigger on `tralbum.freeDownloadPage`: many paid
+  // albums also expose a freeDownloadPage (mailing-list promo, redeem-a-code
+  // flows) that's unrelated to the buy modal, and using it caused false
+  // positives on €6 NYP releases.
+  const cur = tralbum.current || {};
+  const minPrice = Number(cur.minimum_price ?? 0);
+  const isNameYourPrice = !cur.is_set_price;
+  const pricing = {
+    canBuyForFree: isNameYourPrice && minPrice === 0,
+    isNameYourPrice,
+    minPrice,
+    currency: tralbum.currency || cur.currency || ""
+  };
+
   const tracks = tralbum.trackinfo.map((t, i) => {
     const mp3 = t?.file?.["mp3-128"];
     const url = mp3 ? (mp3.startsWith("http") ? mp3 : `https:${mp3}`) : "";
@@ -98,6 +117,7 @@
   return {
     tracks,
     meta: { artist, albumTitle },
-    coverUrl
+    coverUrl,
+    pricing
   };
 })();
