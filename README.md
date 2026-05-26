@@ -1,5 +1,6 @@
 # Bandcamp Download Button
 <img width="359" height="569" alt="Screenshot 2026-05-25 at 7 53 16 PM" src="https://github.com/user-attachments/assets/30bec67c-d91b-4a07-b6db-31b413634009" />
+<img width="355" height="598" alt="Screenshot 2026-05-26 at 12 15 30 AM" src="https://github.com/user-attachments/assets/1ac8ae97-6799-4c2c-ba11-18bca3ccb268" />
 
 A Chrome extension (Manifest V3) that adds an easy way to grab streamable MP3s from Bandcamp album and track pages, with proper ID3 tags and embedded cover art.
 
