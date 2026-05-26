@@ -1,0 +1,110 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bandcamp Helper</title>
+    <link rel="stylesheet" href="popup.css" />
+    <!-- Runs before <body> to set the theme attribute and avoid a flash. -->
+    <script src="theme-init.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <div class="logo">♪</div>
+        <div class="titles">
+          <div class="app">Bandcamp Helper</div>
+          <div class="sub" id="subtitle">Ready</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="themeToggle" class="icon-btn tooltip" data-tooltip="Toggle theme" aria-label="Toggle theme">
+          <svg class="icon icon-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" fill="currentColor"/>
+            <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="12" y1="2" x2="12" y2="5"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+              <line x1="2" y1="12" x2="5" y2="12"/>
+              <line x1="19" y1="12" x2="22" y2="12"/>
+              <line x1="4.2" y1="4.2" x2="6.3" y2="6.3"/>
+              <line x1="17.7" y1="17.7" x2="19.8" y2="19.8"/>
+              <line x1="4.2" y1="19.8" x2="6.3" y2="17.7"/>
+              <line x1="17.7" y1="6.3" x2="19.8" y2="4.2"/>
+            </g>
+          </svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/>
+          </svg>
+        </button>
+        <button id="scan" class="icon-btn tooltip" data-tooltip="Rescan this page" aria-label="Rescan this page">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path
+              d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="card summary" id="summaryCard" hidden>
+        <div class="cover-wrap">
+          <img id="cover" class="cover" alt="" />
+          <div class="cover-fallback" aria-hidden="true">♪</div>
+        </div>
+        <div class="summary-body">
+          <div class="meta-title" id="metaTitle"></div>
+          <div class="meta-sub" id="metaSub"></div>
+          <div class="stats">
+            <div class="pill" id="countPill"></div>
+            <div class="pill" id="availablePill"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="controls" id="controls" hidden>
+        <button id="selectAll" class="btn btn-ghost">Select all</button>
+        <button id="selectNone" class="btn btn-ghost">Select none</button>
+        <div class="spacer"></div>
+        <button id="downloadSelected" class="btn btn-primary" disabled>
+          Download selected
+        </button>
+      </section>
+
+      <section class="progress" id="progress" hidden>
+        <div class="progress-head">
+          <div class="progress-label" id="progressLabel">Downloading…</div>
+          <div class="progress-count" id="progressCount"></div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </section>
+
+      <section class="card list" id="listCard" hidden>
+        <div class="list-head">
+          <div class="list-title">Tracks</div>
+          <div class="hint">Click a track to toggle</div>
+        </div>
+        <div class="tracklist" id="tracklist"></div>
+      </section>
+
+      <section class="empty" id="emptyState">
+        <div class="empty-emoji">🧭</div>
+        <div class="empty-title">Open a Bandcamp album or track page</div>
+        <div class="empty-sub">
+          Tracks will appear here automatically. Use the refresh icon if a scan misses anything.
+        </div>
+      </section>
+
+      <section class="toast" id="toast" hidden>
+        <div class="toast-msg" id="toastMsg"></div>
+      </section>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

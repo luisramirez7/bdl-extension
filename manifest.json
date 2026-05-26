@@ -1,0 +1,15 @@
+{
+    "manifest_version": 3,
+    "name": "Bandcamp Download Button",
+    "version": "0.1.0",
+    "permissions": ["downloads", "activeTab", "scripting", "offscreen", "storage", "tabs"],
+    "host_permissions": [
+      "https://*.bandcamp.com/*",
+      "https://t4.bcbits.com/*",
+      "https://t5.bcbits.com/*",
+      "https://*.bcbits.com/*"
+    ],
+    "background": { "service_worker": "sw.js" },
+    "action": { "default_popup": "popup/popup.html" }
+  }
+  
